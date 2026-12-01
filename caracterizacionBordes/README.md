@@ -58,7 +58,7 @@ Las respuestas de las dos plantillas se interpretan como las componentes de un v
 $$
 M(x, y) = \sqrt{M_x(x, y)^2 + M_y(x, y)^2}
 \qquad
-\theta(x, y) = \operatorname{atan2}\big(M_y(x, y),\, M_x(x, y)\big)
+\theta(x, y) = atan2\big(M_y(x, y),\, M_x(x, y)\big)
 $$
 
 - **Magnitud** $M$: intensidad o fuerza del borde.
@@ -112,7 +112,7 @@ Todo el código está en [comp.cpp](comp.cpp):
 | `vector<Mat> obtImg()` | Verifica que exista la carpeta `textures`, recorre sus archivos con `std::filesystem`, se queda con los `.tiff` y los carga con `imread(..., IMREAD_GRAYSCALE)`. Si una imagen no se puede abrir, la omite y lo reporta. |
 | `double kernelMx(Mat, int row, int col)` | Aplica la plantilla $M_x$ sobre la ventana $3 \times 3$ cuya esquina superior izquierda es `(row, col)`. |
 | `double kernelMy(Mat, int row, int col)` | Igual que la anterior, con la plantilla $M_y$. |
-| `void caractBordes(Mat image)` | Recorre la imagen sin relleno de bordes (salida de $(rows-2) \times (cols-2)$), calcula $M = \sqrt{M_x^2 + M_y^2}$ y $\theta = \operatorname{atan2}(M_y, M_x)$ en cada posición y llama a `llenarBins`. |
+| `void caractBordes(Mat image)` | Recorre la imagen sin relleno de bordes (salida de $(rows-2) \times (cols-2)$), calcula $M = \sqrt{M_x^2 + M_y^2}$ y $\theta = atan2(M_y, M_x)$ en cada posición y llama a `llenarBins`. |
 | `void llenarBins(...)` | Convierte $\theta$ a grados, la lleva a $[0°, 180°)$ y acumula cada pixel en `MBins` (15 contenedores de 17) y `thetaBins` (9 contenedores de 20°). |
 | `void normalizar()` | Divide cada contenedor entre el total para obtener `MNorm` y `thetaNorm`. |
 | `void fill()` | Calcula el valor esperado de cada histograma normalizado y suma 1 a la celda correspondiente de `espacio[15][9]`. |
