@@ -76,31 +76,6 @@ gray/*.jpg ──► obtImg() ──► 100 imágenes aleatorias
                      normalize (0–255) ──► imshow("Imagen")
 ```
 
-## Compilación y ejecución
-
-Desde la raíz del proyecto:
-
-```bash
-cmake -S . -B build
-cmake --build build --config Release
-```
-
-Si OpenCV está instalado en otra ruta, indicarla al configurar:
-
-```bash
-cmake -S . -B build -DOpenCV_DIR="ruta/a/opencv/build"
-```
-
-En Windows, el `CMakeLists.txt` copia automáticamente las DLL de OpenCV (`x64/vc16/bin`) junto al ejecutable después de compilar.
-
-Para ejecutar, **el directorio de trabajo debe ser la raíz del proyecto**, ya que el programa busca la carpeta `gray` con una ruta relativa:
-
-```bash
-./build/Release/distanciaHistogramas.exe
-```
-
-Se abrirá una ventana titulada **"Imagen"** con la matriz de distancias; presionar cualquier tecla para cerrarla.
-
 ## Interpretación del resultado
 
 La ventana muestra una imagen de 100×100 pixeles donde cada pixel $(i, j)$ representa la distancia entre la imagen $i$ y la imagen $j$:
