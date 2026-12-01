@@ -9,3 +9,10 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 .\build\Release\nombreCarpetaPractica.exe
 ```
+
+Solo es necesario ejecutar el primer comando una vez, y cada vez que se haga un cambio al código para correr la práctica actualizada se debe ejecutar:
+
+```
+cmake --build build --config Release
+.\build\Release\nombreCarpetaPractica.exe
+```
