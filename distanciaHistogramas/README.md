@@ -51,16 +51,6 @@ Con 100 imágenes se construye una matriz $D$ de $100 \times 100$ donde $D_{ij} 
 - **Diagonal en cero**: $D_{ii} = 0$ (cada imagen es idéntica a sí misma).
 - **Simétrica**: $D_{ij} = D_{ji}$.
 
-## Implementación
-
-Todo el código está en [comp.cpp](comp.cpp):
-
-| Función | Descripción |
-|---|---|
-| `vector<Mat> obtImg()` | Verifica que exista la carpeta `gray`, recorre sus archivos con `std::filesystem` (acepta `.jpg`, `.jpeg`, `.png`, `.bmp`), mezcla las rutas con `std::shuffle` usando `mt19937` sembrado con `random_device`, y carga las primeras 100 con `imread(..., IMREAD_GRAYSCALE)`. |
-| `vector<double> histGray(Mat image)` | Recorre cada pixel y acumula su intensidad en un vector de 256 posiciones; después divide cada posición entre `rows * cols` para obtener el histograma normalizado. |
-| `void ex1cl1808()` | Función principal de la práctica: obtiene las imágenes, calcula sus 100 histogramas, llena la matriz de distancias euclidianas, la convierte a `Mat` (`CV_64F`), la escala a 0–255 con `normalize(..., NORM_MINMAX, CV_8UC1)` y la muestra con `imshow`. |
-
 ### Flujo
 
 ```
@@ -75,31 +65,6 @@ gray/*.jpg ──► obtImg() ──► 100 imágenes aleatorias
                                  ▼
                      normalize (0–255) ──► imshow("Imagen")
 ```
-
-## Compilación y ejecución
-
-Desde la raíz del proyecto:
-
-```bash
-cmake -S . -B build
-cmake --build build --config Release
-```
-
-Si OpenCV está instalado en otra ruta, indicarla al configurar:
-
-```bash
-cmake -S . -B build -DOpenCV_DIR="ruta/a/opencv/build"
-```
-
-En Windows, el `CMakeLists.txt` copia automáticamente las DLL de OpenCV (`x64/vc16/bin`) junto al ejecutable después de compilar.
-
-Para ejecutar, **el directorio de trabajo debe ser la raíz del proyecto**, ya que el programa busca la carpeta `gray` con una ruta relativa:
-
-```bash
-./build/Release/distanciaHistogramas.exe
-```
-
-Se abrirá una ventana titulada **"Imagen"** con la matriz de distancias; presionar cualquier tecla para cerrarla.
 
 ## Interpretación del resultado
 

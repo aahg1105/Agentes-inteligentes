@@ -1,6 +1,6 @@
 # Tracking de una textura con la webcam
 
-Una **textura** es la organización de las variaciones de intensidad en el espacio: no basta con saber qué intensidades hay, importa **cómo están distribuidas**. Por eso, a diferencia del histograma de intensidades, los descriptores de textura (Haralick, Unser y LBP) comparan cada pixel con sus vecinos y resumen esas relaciones en un histograma.
+Una textura es la organización de las variaciones de intensidad en el espacio: no basta con saber qué intensidades hay, importa cómo están distribuidas. Por eso, a diferencia del histograma de intensidades, los descriptores de textura (Haralick, Unser y LBP) comparan cada pixel con sus vecinos y resumen esas relaciones en un histograma.
 
 Si una región de la imagen se describe con un histograma de textura, es posible buscarla en los cuadros siguientes de un video: la ventana cuyo histograma se parezca más al de la región original es, con mayor probabilidad, la misma superficie en su nueva posición.
 
@@ -103,20 +103,6 @@ La actividad permite usar también estos descriptores; esta implementación usa 
 **Haralick (GLCM).** Se cuantiza la imagen en $G$ niveles y se construye la matriz de coocurrencia $C_\theta(i, j)$, que cuenta cuántas veces aparece el nivel $i$ junto al nivel $j$ a una distancia $d$ y dirección $\theta \in \{0°, 45°, 90°, 135°\}$. Cada matriz se normaliza, $P_\theta(i, j) = C_\theta(i, j) / \sum C_\theta$, y de ella se extraen características como el contraste $f_2 = \sum (i-j)^2 p(i,j)$ o la entropía $f_9 = -\sum p(i,j) \ln p(i,j)$. Para cada característica se toma la media y el rango de las cuatro direcciones: con $K$ características se obtienen $2K$ valores (28 con las 14 originales).
 
 **Unser (suma y diferencia).** Para cada par de vecinos $(i, j)$ se calcula $s = i + j$ y $d = i - j$ (la diferencia conserva su signo) y se construyen los histogramas $H_s$ y $H_d$ por dirección, normalizados por el número de pares válidos. De ellos se obtienen media, varianza, contraste $\sum d^2 p_d(d)$, homogeneidad, entropía, etc. Es más ligero que la GLCM: dos histogramas de $2G-1$ valores en lugar de una matriz $G \times G$.
-
-## Implementación
-
-Todo el código está en [comp.cpp](comp.cpp):
-
-| Función | Descripción |
-|---|---|
-| `void camara()` | Abre la webcam (`VideoCapture(0)`) y controla el ciclo principal con dos modos. **Selección**: muestra el video en la ventana *"Camara"*; al presionar `a` congela el cuadro y abre `selectROI` para elegir la región, la convierte a gris y calcula `histTextura`. **Seguimiento**: en cada cuadro llama a `buscar` y actualiza los FPS una vez por segundo con `getTickCount`. En cualquier modo, `q` termina; en seguimiento, `a` vuelve a selección. |
-| `vector<double> descriptor(Mat image)` | Calcula el mapa LBP de la imagen en gris (sin relleno, $(H-2) \times (W-2)$), cuenta cada código en un histograma de 256 posiciones y lo divide entre el número de códigos. |
-| `int lbp(Mat image, int a, int b)` | Calcula el código LBP del pixel `(a, b)`. Los desplazamientos de los 8 vecinos están en los arreglos `dy` y `dx`, ordenados en sentido horario desde la esquina superior izquierda ($p = 0$). Para cada vecino asigna $b_p = 1$ si es $\geq$ al centro y suma $2^p$ (`1 << p`). |
-| `void buscar(Mat frame, int &x, int &y, int n, int m, int inc, int r, double fps)` | Evalúa todas las ventanas de $m \times n$ (ancho × alto) cuya esquina está en $(x + i, y + j)$, con $i, j \in [-r, r]$ en pasos de `inc`; omite las que salen del cuadro. Calcula el descriptor de cada una y se queda con la de menor distancia. Actualiza `x`, `y`, y dibuja el rectángulo verde, la distancia y los FPS en la ventana *"final"*. |
-| `double diff(vector<double>& histTemp)` | Distancia $L_1$ entre el histograma de una ventana y `histTextura`. |
-
-En la llamada actual, `buscar(frame, x, y, alto, ancho, 5, 60, fps)` usa **paso de 5 pixeles** y **radio de búsqueda de 60 pixeles**, es decir, $25 \times 25 = 625$ ventanas candidatas por cuadro. Ambos valores se pueden cambiar en esa línea de `camara()`.
 
 ### Flujo
 

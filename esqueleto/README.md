@@ -1,12 +1,12 @@
 # Esqueleto de un objeto
 
-El **esqueleto** de un objeto binario es una representación de su estructura central: reduce su grosor y conserva sus conexiones principales, de modo que describe la forma con pocas líneas. El esqueleto recorre el **interior** del objeto; no es su contorno.
+El esqueleto de un objeto binario es una representación de su estructura central: reduce su grosor y conserva sus conexiones principales, de modo que describe la forma con pocas líneas. El esqueleto recorre el interior del objeto; no es su contorno.
 
-Una forma de obtenerlo es a partir de la **transformada de distancia**: a cada pixel del objeto se le asigna su distancia al pixel de fondo más cercano. Los valores crecen hacia el interior, y las "crestas" de ese mapa (los pixeles que están más lejos del fondo que sus vecinos) marcan la estructura central.
+Una forma de obtenerlo es a partir de la transformada de distancia: a cada pixel del objeto se le asigna su distancia al pixel de fondo más cercano. Los valores crecen hacia el interior, y las "crestas" de ese mapa (los pixeles que están más lejos del fondo que sus vecinos) marcan la estructura central.
 
 En esta práctica, con la imagen binaria `images.png`:
 1. Se calcula el mapa de distancias de cada pixel del objeto al fondo.
-2. Se conservan los pixeles cuya distancia es **mayor o igual** que la de sus cuatro vecinos (arriba, abajo, izquierda y derecha).
+2. Se conservan los pixeles cuya distancia es mayor o igual que la de sus cuatro vecinos (arriba, abajo, izquierda y derecha).
 3. Se muestra el resultado como una imagen binaria con el esqueleto en blanco.
 
 El código incluye tres versiones del cálculo de distancias: una hecha a mano con recorridos por filas y columnas (`execute`, la que se ejecuta), una con `cv::distanceTransform` de OpenCV (`op1`) y otra con el algoritmo de dos pasadas (`op2`).
@@ -78,38 +78,6 @@ Aplicado al mapa anterior, quedan las dos diagonales del cuadrado (una "X"), que
 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-> Esta regla es ilustrativa: **no garantiza conectividad ni grosor de un pixel** en todas las formas. El esqueleto puede quedar partido en tramos o tener zonas de dos pixeles de ancho.
-
-## Implementación
-
-Todo el código está en [comp.cpp](comp.cpp). Las tres funciones aplican la misma regla de los cuatro vecinos; solo cambia cómo se calcula el mapa de distancias:
-
-| Función | Imagen | Mapa de distancias | Ventana |
-|---|---|---|---|
-| `void execute()` | `images.png` | Hecho a mano con cuatro recorridos (ver abajo). Cualquier pixel distinto de 0 se considera objeto. | *"Final"* |
-| `void op1()` | `images.png` | Binariza con `threshold(127)` y usa `cv::distanceTransform(bin, dist, DIST_L1, 3)` (distancia de cuadras o *city block*). | *"Esqueleto"* |
-| `void op2()` | `flux.png` | Hecho a mano con el algoritmo de **dos pasadas** (distancia de cuadras). | *"Final"* |
-
-`main.cpp` solo llama a `execute()`; para probar las otras versiones hay que cambiar esa llamada por `op1()` u `op2()`.
-
-### `execute()`: distancia por filas y columnas
-
-Se recorre la imagen cuatro veces con un contador `c` que se reinicia en 0 cada vez que aparece un pixel de fondo y aumenta en 1 con cada pixel del objeto:
-
-1. Cada fila de **izquierda a derecha** → `help[i][j] = c + 1` (distancia al fondo por la izquierda).
-2. Cada fila de **derecha a izquierda** → se guarda el mínimo con la distancia por la derecha.
-3. Cada columna de **arriba hacia abajo** → mínimo con la distancia por arriba.
-4. Cada columna de **abajo hacia arriba** → mínimo con la distancia por abajo.
-
-Así, `help[i][j]` es la distancia al fondo más cercano **en la misma fila o columna**. Después se recorren los pixeles interiores y se marca con 255 cada pixel del objeto cuya distancia es $\geq$ que la de sus cuatro vecinos.
-
-### `op2()`: algoritmo de dos pasadas
-
-1. Inicializa el fondo en 0 y el objeto en "infinito" (`INT_MAX`).
-2. **Pasada hacia adelante** (de arriba-izquierda a abajo-derecha): $D(i,j) = \min\big(D(i,j),\ D(i-1,j)+1,\ D(i,j-1)+1\big)$.
-3. **Pasada hacia atrás** (de abajo-derecha a arriba-izquierda): $D(i,j) = \min\big(D(i,j),\ D(i+1,j)+1,\ D(i,j+1)+1\big)$.
-
-Con las dos pasadas, la distancia se propaga desde el fondo en las cuatro direcciones y se obtiene la distancia de cuadras ($|\Delta x| + |\Delta y|$), igual que `distanceTransform` con `DIST_L1`.
 
 ### Flujo
 
