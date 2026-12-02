@@ -75,7 +75,7 @@ Se desplaza el vecindario por toda la región y se calcula un código para cada 
 Después se cuenta cuántas veces aparece cada código y se normaliza:
 
 $$
-H(k) = \#\{(x, y) : \text{LBP}(x, y) = k\}
+H(k) = \left|\{(x, y) : \text{LBP}(x, y) = k\}\right|
 \qquad
 h(k) = \frac{H(k)}{N}
 \qquad

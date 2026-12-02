@@ -52,7 +52,7 @@ Las respuestas de las dos plantillas se interpretan como las componentes de un v
 $$
 M(x, y) = \sqrt{M_x(x, y)^2 + M_y(x, y)^2}
 \qquad
-\theta(x, y) = \operatorname{atan2}\big(M_y(x, y),\, M_x(x, y)\big)
+\theta(x, y) = atan2\big(M_y(x, y),\, M_x(x, y)\big)
 $$
 
 - **Magnitud** $M$: intensidad o fuerza del borde.
