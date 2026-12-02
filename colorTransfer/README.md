@@ -1,6 +1,6 @@
 # Transferencia de color entre imágenes
 
-La **transferencia de color** toma las características de color de una imagen de referencia y se las impone a otra.
+La transferencia de color toma las características de color de una imagen de referencia y se las impone a otra.
 
 El método de Reinhard et al. (2001) lo hace con un análisis estadístico simple: se calcula la **media** y la **desviación estándar** de cada canal en ambas imágenes, y se ajustan los pixeles de la imagen a modificar para que su distribución de color tenga la media y la dispersión de la referencia.
 
@@ -64,53 +64,9 @@ $$
 
 Después de esta transformación, la imagen resultante tiene, en cada canal, exactamente la media y la desviación estándar de la referencia (antes de recortar los valores al rango 0–255).
 
-### El espacio de color $l\alpha\beta$
-
-En RGB los canales están muy **correlacionados**: si un pixel tiene el azul alto, normalmente también tiene altos el rojo y el verde. Por eso modificar cada canal por separado puede producir cambios de color poco coherentes. Reinhard et al. proponen trabajar en el espacio **$l\alpha\beta$** de Ruderman et al., que minimiza la correlación entre canales en imágenes naturales:
-
-1. **RGB → XYZ → LMS** (respuesta de los conos del ojo). Combinando ambas matrices:
-$$
-\begin{bmatrix} L \\ M \\ S \end{bmatrix} =
-\begin{bmatrix} 0.3811 & 0.5783 & 0.0402 \\ 0.1967 & 0.7244 & 0.0782 \\ 0.0241 & 0.1288 & 0.8444 \end{bmatrix}
-\begin{bmatrix} R \\ G \\ B \end{bmatrix}
-$$
-2. **Logaritmo**, para reducir el sesgo de los datos: $\mathbf{L} = \log L$, $\mathbf{M} = \log M$, $\mathbf{S} = \log S$.
-3. **LMS logarítmico → $l\alpha\beta$**:
-$$
-\begin{bmatrix} l \\ \alpha \\ \beta \end{bmatrix} =
-\begin{bmatrix} \frac{1}{\sqrt{3}} & 0 & 0 \\ 0 & \frac{1}{\sqrt{6}} & 0 \\ 0 & 0 & \frac{1}{\sqrt{2}} \end{bmatrix}
-\begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 & -2 \\ 1 & -1 & 0 \end{bmatrix}
-\begin{bmatrix} \mathbf{L} \\ \mathbf{M} \\ \mathbf{S} \end{bmatrix}
-$$
-
-| Canal | Significado |
-|---|---|
-| $l$ | Acromático (luminancia), $\propto r + g + b$ |
-| $\alpha$ | Amarillo–azul, $\propto r + g - b$ |
-| $\beta$ | Rojo–verde, $\propto r - g$ |
-
-Como estos ejes casi no están correlacionados, se pueden modificar por separado sin que aparezcan artefactos de color entre canales. Al terminar se aplican las transformaciones inversas ($l\alpha\beta$ → LMS logarítmico → potencia de 10 → LMS → RGB).
-
 ### Calidad del resultado
 
 El resultado depende de que ambas imágenes tengan una **composición parecida**. Si la imagen a modificar tiene mucho pasto y la referencia mucho cielo, las estadísticas globales no corresponden y la transferencia falla. El artículo propone seleccionar **muestras** (*swatches*) de regiones equivalentes (pasto con pasto, cielo con cielo) y transferir las estadísticas de cada par por separado.
-
-## Implementación
-
-Todo el código está en [comp.cpp](comp.cpp):
-
-| Función | Descripción |
-|---|---|
-| `void execute()` | Carga `imagenS.png` e `imagenR.png` en color, obtiene media y desviación estándar por canal con `cv::meanStdDev`, aplica la transferencia a cada pixel y canal de una copia de `imagenS`, recorta los valores al rango 0–255 con `cv::saturate_cast<uchar>` y muestra el resultado. |
-
-La transformación de cada canal `k` del pixel `(i, j)` es:
-
-```cpp
-double val = (desvR[k] / desvS[k]) * (vec[k] - mediaS[k]) + mediaR[k];
-imgF.at<cv::Vec3b>(i, j)[k] = cv::saturate_cast<uchar>(val);
-```
-
-`cv::meanStdDev` devuelve un `cv::Scalar` con un valor por canal; como las imágenes se cargan en BGR, `k = 0, 1, 2` corresponde a azul, verde y rojo.
 
 ### Flujo
 

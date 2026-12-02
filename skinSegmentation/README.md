@@ -1,11 +1,11 @@
 # Skin Segmentation
 
-La **detección de piel** consiste en encontrar los pixeles de una imagen que tienen color de piel humana. Es un paso previo común para localizar caras, manos o gestos, porque el color de la piel no depende de la orientación ni del tamaño y es rápido de evaluar. Es una técnica **basada en pixeles**: cada pixel se clasifica como piel o no piel de forma independiente, solo con sus valores de color.
+La detección de piel consiste en encontrar los pixeles de una imagen que tienen color de piel humana. Es un paso previo común para localizar caras, manos o gestos, porque el color de la piel no depende de la orientación ni del tamaño y es rápido de evaluar. Es una técnica basada en pixeles: cada pixel se clasifica como piel o no piel de forma independiente, solo con sus valores de color.
 
-La segmentación produce una **máscara binaria** (piel = 1 / blanco, fondo = 0 / negro), pero esa máscara suele tener imperfecciones: puntos aislados, pequeños huecos y discontinuidades. Para limpiarla se usan **operaciones morfológicas** (erosión y dilatación), que sí toman en cuenta la vecindad de cada pixel.
+La segmentación produce una máscara binaria (piel = 1 / blanco, fondo = 0 / negro), pero esa máscara suele tener imperfecciones: puntos aislados, pequeños huecos y discontinuidades. Para limpiarla se usan operaciones morfológicas (erosión y dilatación), que sí toman en cuenta la vecindad de cada pixel.
 
 En esta práctica, con la imagen `michael.jpg`:
-1. Se convierte la imagen a los espacios de color **ARGB**, **HSV** y **YCrCb**.
+1. Se convierte la imagen a los espacios de color ARGB, HSV y YCrCb.
 2. Cada pixel se clasifica como piel o no piel con los umbrales propuestos por Kolkur et al. en [Skin_Detector.pdf](Skin_Detector.pdf) (función `check`).
 3. Se construye la máscara binaria inicial (ventana *"antes"*).
 4. Se aplica una **erosión** con un elemento estructurante de $3 \times 3$ (ventana *"medio"*).
@@ -125,15 +125,6 @@ Es la unión de las posiciones que cubre $B$ al colocar su punto de referencia e
 
 **Este programa aplica una apertura** (una iteración de erosión y una de dilatación).
 
-## Implementación
-
-Todo el código está en [comp.cpp](comp.cpp):
-
-| Función | Descripción |
-|---|---|
-| `void execute()` | Carga `michael.jpg` y la convierte a BGRA, HSV y YCrCb con `cvtColor`. Recorre cada pixel, extrae sus componentes y llama a `check`; si es piel, marca 255 en la matriz `skin`. Después aplica la erosión y la dilatación manualmente, muestra la máscara en cada etapa y, al final, copia la imagen original usando la máscara (`copyTo`) para dejar en negro lo que no es piel. |
-| `bool check(r, g, b, a, h, s, v, y, cr, cb)` | Implementa las dos condiciones del artículo (RGB + HSV **o** RGB + YCbCr) y devuelve `true` si el pixel es piel. |
-
 ### Detalles de la conversión de color
 
 - **BGRA**: OpenCV guarda los canales en orden `B, G, R, A`; el código los reasigna a `b, g, r, a`.
@@ -183,8 +174,4 @@ michael.jpg ──► cvtColor ──► BGRA, HSV, YCrCb
 
 ## Consideraciones
 
-- **Canal alfa**: al convertir de BGR a BGRA, OpenCV asigna $A = 255$ a todos los pixeles (la imagen JPG es completamente opaca), por lo que la condición $A > 15$ siempre se cumple. Se mantiene para respetar las reglas del artículo, que trabaja con imágenes ARGB; solo tendría efecto con imágenes con transparencia.
-- **Fórmula de YCbCr**: el artículo presenta una conversión simplificada ($C_r = R - Y$, $C_b = B - Y$), mientras que OpenCV usa el estándar BT.601 con un desplazamiento de 128 en $C_r$ y $C_b$. Los umbrales del artículo ($C_r > 135$, $C_b > 85$) corresponden a esta segunda convención, la que usa OpenCV.
-- **Bordes de la imagen**: la erosión y la dilatación solo recorren los pixeles interiores, por lo que la primera y la última fila y columna siempre quedan en negro en las ventanas *"medio"* y *"Final"*.
-- **Apertura vs. cierre**: la apertura elimina el ruido del fondo, pero no rellena los huecos dentro de la piel. Si se quisieran cerrar esos huecos, se podría aplicar después un cierre (dilatación → erosión), o usar más iteraciones o un elemento estructurante más grande, a costa de perder detalle en los bordes.
 - **Limitaciones del color**: al ser un método basado solo en color, fondos con tonos cálidos (madera, arena, ropa beige) pueden clasificarse como piel, y la piel en sombra o con iluminación muy fría puede no detectarse. El artículo menciona que la iluminación, el tono de piel y los colores del fondo afectan los umbrales.

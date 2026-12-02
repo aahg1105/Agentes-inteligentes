@@ -1,13 +1,13 @@
 # Detección y Seguimiento de personas
 
-Para detectar personas se usa el descriptor **HOG** (*Histogram of Oriented Gradients*): describe la forma de un objeto con la distribución de las orientaciones de sus bordes, sin depender del color ni de la intensidad absoluta. Un clasificador **SVM** ya entrenado decide si cada ventana descrita con HOG contiene una persona.
+Para detectar personas se usa el descriptor HOG (Histogram of Oriented Gradients): describe la forma de un objeto con la distribución de las orientaciones de sus bordes, sin depender del color ni de la intensidad absoluta. Un clasificador SVM ya entrenado decide si cada ventana descrita con HOG contiene una persona.
 
 En esta práctica, con la webcam:
 1. Se capturan cuadros y se aplica el detector HOG + SVM de OpenCV (`getDefaultPeopleDetector`).
 2. Se dibujan las cajas de todas las personas detectadas.
-3. Se selecciona automáticamente a la persona con la **caja de mayor área** y se le asigna el identificador **ID1**.
-4. En cada cuadro nuevo se compara la caja anterior con las nuevas detecciones mediante **IoU** (solapamiento) y se actualiza la caja de la persona seguida.
-5. Se dibuja la trayectoria reciente del objetivo; si ninguna caja coincide se indica **"PERDIDO"**. La selección se puede reiniciar con una tecla.
+3. Se selecciona automáticamente a la persona con la caja de mayor área y se le asigna el identificador ID1.
+4. En cada cuadro nuevo se compara la caja anterior con las nuevas detecciones mediante IoU (solapamiento) y se actualiza la caja de la persona seguida.
+5. Se dibuja la trayectoria reciente del objetivo; si ninguna caja coincide se indica "PERDIDO". La selección se puede reiniciar con una tecla.
 
 ## Estructura del proyecto
 
@@ -95,15 +95,6 @@ $$
 
 Si la persona se mueve poco entre cuadros, su nueva caja se solapa mucho con la anterior; la caja con mayor IoU (si supera un umbral) se toma como la misma persona.
 
-## Implementación
-
-Todo el código está en [comp.cpp](comp.cpp):
-
-| Función | Descripción |
-|---|---|
-| `double IoU(Rect& box1, Rect& box2)` | Calcula la intersección con el operador `&` de `cv::Rect`, la unión como $|A| + |B| - |A \cap B|$, y devuelve su cociente (0 si la unión es nula). |
-| `void simple()` | Carga el SVM de personas en `hog`, abre la webcam (`VideoCapture(0)`) y en cada cuadro: detecta personas, selecciona o actualiza el objetivo, dibuja cajas y trayectoria, y atiende el teclado. |
-
 ### Parámetros de `detectMultiScale`
 
 ```cpp
@@ -185,8 +176,3 @@ Se recomienda probar primero con una persona de cuerpo completo, cámara fija y 
 
 - **El detector de personas de OpenCV solo detecta a las personas cuando se ve el cuerpo completo.** El SVM de `getDefaultPeopleDetector()` fue entrenado con peatones de pie y de cuerpo entero en una ventana de 64 × 128; si solo se ve la cara, el torso o medio cuerpo (por ejemplo, sentado frente a la webcam), no hay detección.
 - **La línea amarilla es el seguimiento de la persona**: une los centros de la caja verde en los cuadros recientes (máximo ~20 puntos) y se borra cuando el objetivo se pierde o se reinicia.
-- El ID siempre es **ID1**: solo se sigue a una persona, y al perderla y volver a seleccionar se reutiliza el mismo ID aunque sea otra persona.
-- "PERDIDO" dura un solo cuadro si hay otras detecciones: en el cuadro siguiente se vuelve a elegir automáticamente la caja de mayor área. No hay un periodo de espera para recuperar al objetivo original.
-- Las cajas no se agrupan (`finalThreshold` se trunca a 0), así que el IoU se compara contra detecciones duplicadas de la misma persona. Usar un valor como `2` o activar `useMeanshiftGrouping` daría una sola caja por persona.
-- El índice de la caja de mayor área se guarda en un `double` (`ind`); funciona, pero conviene que sea `int` o `size_t`.
-- Solo se usa la webcam; para probar con un video basta con cambiar `VideoCapture(0)` por `VideoCapture("ruta/al/video.mp4")`.
